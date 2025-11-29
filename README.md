@@ -6,6 +6,10 @@ A Python-based calculator that projects leave hours balances over multiple pay p
 
 This tool helps calculate and visualize how leave hours accumulate over time based on a starting balance, accrual rate per pay period, and bi-weekly pay period schedule.
 
+**Two versions available:**
+- **Command-line interface** (`calc_date.py`) - Interactive text-based prompts
+- **Graphical user interface** (`calc_date_gui.py`) - TKinter-based GUI with form inputs and table display
+
 ## Requirements
 
 - Python >= 3.12
@@ -22,7 +26,9 @@ Alternatively, since there are no external dependencies, you can run the script 
 
 ## Usage
 
-Run the interactive calculator:
+### Command-Line Version
+
+Run the interactive command-line calculator:
 
 ```bash
 python calc_date.py
@@ -66,7 +72,37 @@ Date            Leave Hours
 03/26/2025      80.30
 04/09/2025      88.30
 ==================================================
+
+Would you like to export these results to a text file? (y/n): y
+Enter filename (e.g., leave_projection.txt): my_leave_hours.txt
+Results successfully exported to my_leave_hours.txt
 ```
+
+### GUI Version
+
+Run the graphical user interface:
+
+```bash
+python calc_date_gui.py
+```
+
+The GUI provides:
+- Form-based input fields for all parameters
+- **Calculate** button to generate projections
+- **Clear** button to reset the form
+- **Export** button to save results to a text file (with file save dialog)
+- **Exit** button to close the application
+- Results displayed in a scrollable table
+- Input validation with error dialogs
+- Starting balance row highlighted in light blue
+
+**Input fields:**
+1. **Starting Hours (HH.MM)** - Your current leave balance
+2. **As-of Date (MM/DD/YY)** - The reference date for the starting balance
+3. **Hours per Pay Period (HH.MM)** - How many hours you accrue each pay period
+4. **Number of Pay Periods** - How many future pay periods to project
+
+The results appear in a table showing the date and projected leave hours for each pay period, starting with your initial balance and advancing through each 14-day period.
 
 ## COBOL Time Format
 
@@ -91,7 +127,20 @@ The calculator uses a bi-weekly pay period schedule:
 
 ## Project Structure
 
-- `calc_date.py` - Main application with interactive calculator
-  - `cobol_hours_to_timedelta()` - Converts COBOL HH.MM format to Python timedelta
-  - `timedelta_to_cobol_hhmm()` - Converts timedelta back to COBOL HH.MM format
-  - `main()` - Interactive CLI interface
+### calc_date.py (Command-Line Version)
+- Interactive command-line calculator
+- `cobol_hours_to_timedelta()` - Converts COBOL HH.MM format to Python timedelta
+- `timedelta_to_cobol_hhmm()` - Converts timedelta back to COBOL HH.MM format
+- `main()` - Interactive CLI interface with input validation and text-based output
+
+### calc_date_gui.py (GUI Version)
+- TKinter-based graphical user interface
+- `cobol_hours_to_timedelta()` - Same COBOL format conversion function
+- `timedelta_to_cobol_hhmm()` - Same timedelta-to-COBOL conversion function
+- `LeaveCalculatorGUI` class - Main GUI application
+  - `create_widgets()` - Builds the form interface with input fields and results table
+  - `validate_inputs()` - Validates all user inputs and displays error messages
+  - `calculate()` - Performs projection calculations and updates the results table
+  - `clear_form()` - Resets all inputs and clears results
+  - `export_results()` - Exports results to a text file using file save dialog
+  - `exit_application()` - Closes the application

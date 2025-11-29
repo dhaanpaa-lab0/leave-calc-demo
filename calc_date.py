@@ -102,18 +102,54 @@ def main():
     print(f"{'Date':<15} {'Leave Hours':<15}")
     print("-" * 50)
 
+    # Store results for export
+    results = []
+
     # Starting point
     current_date = as_of_date
     current_hours = starting_hours
-    print(f"{current_date.strftime('%m/%d/%Y'):<15} {timedelta_to_cobol_hhmm(current_hours):<15}")
+    date_str = current_date.strftime('%m/%d/%Y')
+    hours_str = timedelta_to_cobol_hhmm(current_hours)
+    print(f"{date_str:<15} {hours_str:<15}")
+    results.append((date_str, hours_str))
 
     # Calculate for each pay period (every 2 weeks = 14 days)
     for period in range(1, num_periods + 1):
         current_date = current_date + timedelta(days=14)
         current_hours = current_hours + hours_per_period
-        print(f"{current_date.strftime('%m/%d/%Y'):<15} {timedelta_to_cobol_hhmm(current_hours):<15}")
+        date_str = current_date.strftime('%m/%d/%Y')
+        hours_str = timedelta_to_cobol_hhmm(current_hours)
+        print(f"{date_str:<15} {hours_str:<15}")
+        results.append((date_str, hours_str))
 
     print("=" * 50)
+
+    # Offer to export results
+    print()
+    export_choice = input("Would you like to export these results to a text file? (y/n): ").strip().lower()
+    if export_choice in ('y', 'yes'):
+        while True:
+            filename = input("Enter filename (e.g., leave_projection.txt): ").strip()
+            if not filename:
+                print("Filename cannot be empty. Please try again.")
+                continue
+
+            try:
+                with open(filename, 'w') as f:
+                    f.write("LEAVE HOURS PROJECTION\n")
+                    f.write("=" * 50 + "\n")
+                    f.write(f"{'Date':<15} {'Leave Hours':<15}\n")
+                    f.write("-" * 50 + "\n")
+                    for date_str, hours_str in results:
+                        f.write(f"{date_str:<15} {hours_str:<15}\n")
+                    f.write("=" * 50 + "\n")
+                print(f"Results successfully exported to {filename}")
+                break
+            except Exception as e:
+                print(f"Error writing file: {e}")
+                retry = input("Try again with a different filename? (y/n): ").strip().lower()
+                if retry not in ('y', 'yes'):
+                    break
 
 
 if __name__ == "__main__":
